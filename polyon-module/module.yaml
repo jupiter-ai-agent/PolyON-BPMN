@@ -19,6 +19,9 @@ spec:
     - type: database
       config:
         name: bpmn
+    - type: directory
+      config:
+        ou: bpmn
     - type: auth
       config:
         clientId: bpmn
@@ -48,6 +51,7 @@ spec:
   env:
     DB_HOST: "{{ claims.database.host }}"
     DB_PORT: "{{ claims.database.port }}"
+    DATABASE_URL: "{{ claims.database.url }}"
 
     SPRING_DATASOURCE_URL: "jdbc:postgresql://{{ claims.database.host }}:{{ claims.database.port }}/{{ claims.database.database }}"
     SPRING_DATASOURCE_USERNAME: "{{ claims.database.user }}"
@@ -56,6 +60,14 @@ spec:
     # Webapps 경로 (기본 /operaton)
     OPERATON_WEBAPP_PATH: "/operaton"
     OPERATON_REST_PATH: "engine-rest"
+
+    # LDAP (AD/Directory) — Operaton LDAP Identity Provider 설정용
+    LDAP_URL: "{{ claims.directory.url }}"
+    LDAP_HOST: "{{ claims.directory.host }}"
+    LDAP_PORT: "{{ claims.directory.port }}"
+    LDAP_BASE_DN: "{{ claims.directory.baseDN }}"
+    LDAP_BIND_DN: "{{ claims.directory.bindDN }}"
+    LDAP_BIND_PASSWORD: "{{ claims.directory.bindPassword }}"
 
     # OIDC (Keycloak)
     OIDC_CLIENT_ID: "{{ claims.auth.clientId }}"
@@ -67,6 +79,12 @@ spec:
     # 운영 정책
     OPERATON_DATABASE_SCHEMA_UPDATE: "true"
     OPERATON_OAUTH2_IDENTITY_PROVIDER_ENABLED: "true"
+
+    # SMTP (메일 알림)
+    SMTP_HOST: "{{ claims.smtp.host }}"
+    SMTP_PORT: "{{ claims.smtp.port }}"
+    SMTP_USER: "{{ claims.smtp.user }}"
+    SMTP_PASSWORD: "{{ claims.smtp.password }}"
 
   ingress:
     subdomain: bpmn
