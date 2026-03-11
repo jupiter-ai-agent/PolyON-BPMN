@@ -1,0 +1,74 @@
+# PolyON-BPMN (Operaton) — Application-managed(Spring Boot)
+apiVersion: polyon.io/v1
+kind: Module
+
+metadata:
+  id: bpmn
+  name: PolyON BPMN
+  version: "0.1.0"
+  category: engine
+  description: "BPMN 프로세스 자동화 (Operaton) — Keycloak OIDC, PostgreSQL"
+  icon: Workflow
+  vendor: "Triangle.s"
+  license: Apache-2.0
+
+spec:
+  engine: bpmn
+
+  claims:
+    - type: database
+      config:
+        name: bpmn
+    - type: auth
+      config:
+        clientId: bpmn
+    - type: smtp
+      config:
+        domain: bpmn
+
+  resources:
+    image: jupiter-ai-agent/polyon-bpmn:0.1.0
+    replicas: 1
+    ports:
+      - name: http
+        containerPort: 8080
+    health:
+      path: /actuator/health
+      port: 8080
+      initialDelay: 30
+      period: 10
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+
+  env:
+    DB_HOST: "{{ claims.database.host }}"
+    DB_PORT: "{{ claims.database.port }}"
+
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://{{ claims.database.host }}:{{ claims.database.port }}/{{ claims.database.database }}"
+    SPRING_DATASOURCE_USERNAME: "{{ claims.database.user }}"
+    SPRING_DATASOURCE_PASSWORD: "{{ claims.database.password }}"
+
+    # Webapps 경로 (기본 /operaton)
+    OPERATON_WEBAPP_PATH: "/operaton"
+    OPERATON_REST_PATH: "engine-rest"
+
+    # OIDC (Keycloak)
+    OIDC_CLIENT_ID: "{{ claims.auth.clientId }}"
+    OIDC_CLIENT_SECRET: "{{ claims.auth.clientSecret }}"
+    OIDC_ISSUER_URI: "{{ claims.auth.issuer }}"
+    OIDC_USER_NAME_ATTRIBUTE: "preferred_username"
+    OIDC_GROUP_NAME_ATTRIBUTE: "groups"
+
+    # 운영 정책
+    OPERATON_DATABASE_SCHEMA_UPDATE: "true"
+    OPERATON_OAUTH2_IDENTITY_PROVIDER_ENABLED: "true"
+
+  ingress:
+    subdomain: bpmn
+    port: 8080
+
